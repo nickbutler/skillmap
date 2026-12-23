@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consulting skills map</title>
+<meta name="claude:search" content="An interactive colour wheel of skills for software, data and AI consultants: 72 skills in ten coloured areas, joined by links across the middle and ringed by fourteen industries. Pick a main skill to see its closest neighbours and the stretch skills that round you out, and an industry to outline what matters most there. Also a knowledge graph, chord diagram, career map or T-shaped skills explorer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfd,#15141b);--ink:light-dark(#1b1a22,#f3f1f8);--soft:light-dark(#55535f,#b7b4c4);--quiet:light-dark(#5e5c68,#aaa7b8);--line:light-dark(#dcdbe2,#3a3846);--hot:light-dark(#f04a16,#ff7446);--rim:light-dark(#efeff2,#25232f);--near:light-dark(#fff,#3b3849);--band:light-dark(#f3f2f6,#1d1b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
+p{margin:0}ul{list-style:none;margin:0;padding:0}button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:1520px;margin:auto;padding-inline:max(16px,2vw)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 48px;padding-block:24px 48px}
+#head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(29px,2.2vw,34px);font-weight:700;letter-spacing:-.01em}.ti .pill{height:40px;padding:0 14px}.ti{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;flex:1 1 440px}.ti p{flex:0 0 100%}#head p{color:var(--soft);margin-top:6px;max-width:46ch}
+.picks{display:flex;flex-wrap:wrap;gap:12px;align-items:end;flex:1 1 440px;max-width:640px}
+.picks label{display:grid;gap:4px;font-weight:600;font-size:14.5px;flex:1 1 170px}
+select{height:46px;width:100%;border:1.5px solid var(--ink);border-radius:23px;background:var(--bg);padding:0 14px;font-size:16px;font-weight:500}
+.pill{height:46px;padding:0 18px;border:1.5px solid var(--ink);border-radius:23px;background:none;font-weight:600}
+.pill:hover{background:var(--rim)}.pill:disabled{opacity:.4;cursor:default;background:none}
+@media(min-width:1380px){main{grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:auto 1fr}#wheel{grid-row:1/3;position:sticky;top:var(--st,12px);align-self:start}#head{grid-column:2;grid-row:1}#res{grid-column:2}.picks{flex-basis:100%}#head h1{font-size:30px}#head .ti{justify-content:space-between}}
+</style>
+<main class="w">
+<header id="head">
+<div class="ti"><h1>Consulting skills map</h1><button class="pill" id="reset">Reset</button><p>Pick your main skill to see what sits close to it and what would round you out. Add an industry to see what matters most there.</p></div>
+<div class="picks"><label for="pick">My main skill<select id="pick"></select></label><label for="ind">Industry I work in<select id="ind"></select></label></div>
+</header>
+
+<style>
+#map{position:relative;margin-inline:auto}#map svg{position:absolute;inset:0;width:100%;height:100%}
+.s{position:absolute;padding:0;border:0;background:none;display:flex;align-items:center;font-size:13.5px;font-weight:500;color:var(--quiet);white-space:nowrap;transform-origin:0 50%}
+.s i,.chip i{font-style:normal;padding:0 7px;border-radius:11px}
+.s:hover i{text-decoration:underline}
+.idle .s{color:var(--ink)}
+.n i{background:var(--near);color:var(--ink);font-weight:700}
+.f i{background:var(--ink);color:var(--bg);font-weight:700}
+.m i{background:var(--b);color:#fff;font-weight:700}
+.p i{color:var(--ink)}.p i::after,.key .o,.tag::before{content:"";display:inline-block;width:8px;height:8px;margin:0 2px 1px 7px;transform:rotate(45deg);background:var(--hot)}.p.f i{color:var(--bg)}.p.m i{color:#fff}
+.h i::before{content:"✓ "}
+.t{position:absolute;padding:0;border:0;background:none;font-size:14.5px;font-weight:600;text-align:center;white-space:nowrap}
+.t:hover{text-decoration:underline}.t.w1{font-weight:700}.t.on{color:var(--bg)}
+#tip{position:absolute;z-index:5;width:240px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:9px 12px;border-radius:8px;pointer-events:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14.5px;color:var(--soft);justify-content:center;margin-top:14px}
+.key span{display:flex;align-items:center;gap:8px}.key u{width:26px;border-top:5px solid var(--k,var(--ink))}.key .d{border-top:3px dotted var(--ink)}.key .o{border:0;width:9px;height:9px}
+#rimchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{min-height:36px;padding:0 4px;border:0;border-radius:18px;background:none;font-size:14.5px;font-weight:500;position:relative}
+.chip::after{content:"";position:absolute;inset:-4px 0}
+#rimchips .chip{background:var(--rim);padding:0 13px;font-weight:600}#rimchips .w1{box-shadow:inset 0 0 0 2px var(--ink)}#rimchips .on{background:var(--ink);color:var(--bg)}
+</style>
+<section id="wheel" aria-label="Wheel of skills">
+<div id="map"><svg aria-hidden="true"></svg><div id="labels"></div><div id="rim"></div><div id="tip" hidden></div></div>
+<div id="rimchips" hidden></div>
+<div class="key"><span><u></u>Close: thicker is closer</span><span><u class="d"></u>Route to a stretch skill</span><span id="pk" hidden><u class="o"></u>Matters in the chosen industry</span></div>
+</section>
+
+<style>
+#res{display:flex;flex-direction:column;gap:26px}
+#res h2{font-size:clamp(38px,5vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1;text-wrap:balance}
+#res .sub{color:var(--soft);margin-top:10px;font-size:17px}
+#res h3{font-size:21px;margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:26px 40px;align-items:start}
+.li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:0 4px;padding:7px 0;font-size:15px;line-height:1.4}
+.li>u{width:24px;margin-top:12px;align-self:start}.li p{grid-column:2;color:var(--soft)}.li p.v{color:var(--ink)}
+.go{border:0;background:none;padding:0;margin-right:8px;font-weight:700;font-size:16px;text-align:start;min-height:28px}.go:hover{text-decoration:underline}
+.lv{font-size:14px;color:var(--soft);white-space:nowrap}
+.tag{display:block;font-size:14px;font-weight:600}.tag::before{margin:0 8px 1px 2px}
+.have{align-self:start;min-height:30px;padding:0 11px;border:1.5px solid var(--line);border-radius:15px;background:none;font-size:13.5px;font-weight:500;white-space:nowrap;position:relative}
+.have::after{content:"";position:absolute;inset:-7px 0}.have:hover{border-color:var(--ink)}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<section id="res" aria-live="polite"></section>
+</main>
+
+<style>
+#groups{display:grid;gap:18px;padding-bottom:32px}#groups h3{font-size:18px;color:#fff;background:var(--b);padding:9px 14px;border-radius:8px 8px 0 0}
+#groups div{background:var(--wash);border-radius:0 0 8px 8px;padding:8px;display:flex;flex-wrap:wrap;gap:4px}
+</style>
+<section id="groups" class="w" aria-label="All skills by area" hidden></section>
+
+<style>
+#industry{background:light-dark(#1b1a22,#2d2b3a);color:#fff}#industry .w{padding-block:36px}
+#industry h2{font-size:32px}#industry .w>p{max-width:70ch;margin-top:8px;font-size:17px}
+#ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 32px;margin-top:22px}
+#industry h2::before{content:"";display:inline-block;width:16px;height:16px;margin:0 14px 2px 4px;transform:rotate(45deg);background:#ff6a3c}#ig .go{font-size:18px}#ig p{font-size:15.5px}
+</style>
+<section id="industry"><div class="w"></div></section>
+
+<style>
+#spread{background:var(--band)}#spread .w{padding-block:36px}
+#spread h2{font-size:30px}#spread p{color:var(--soft);margin:8px 0 22px;max-width:70ch}
+#bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px 32px}
+#bars div{font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap}
+#bars u{flex:0 0 100%;height:12px;background:var(--wash);border-radius:4px;margin-top:5px;overflow:hidden}#bars b{display:block;height:100%;background:var(--b)}
+#held{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center;font-size:15px}
+</style>
+<section id="spread"><div class="w"><h2>Your spread</h2><p>Mark skills as “Have it” and they fill in here. Going deep in one area and holding one or two skills in most of the others is the shape to aim for.</p><div id="bars"></div><div id="held"></div></div></section>
+
+<style>
+#all{padding-block:28px 48px}#dir{columns:3 300px;column-gap:36px}#dir section{margin-bottom:22px}#dir h3{font-size:19px;margin-bottom:6px;break-after:avoid}
+#dir p{font-size:15px;margin-bottom:9px;break-inside:avoid}#dir span,.model li span{color:var(--soft)}
+.model{max-width:80ch;font-size:15.5px}.model p{margin-bottom:12px}.model ul{columns:2 280px;margin-bottom:18px;font-size:15px}.model li{padding:3px 0;break-inside:avoid}
+#all>p{color:var(--soft);font-size:15px;max-width:75ch;margin-top:12px}
+</style>
+<section id="all" class="w">
+<details><summary>Every skill, in plain words</summary><div id="dir"></div></details>
+<details><summary>How this lines up with existing models</summary><div class="model">
+<p><b>SWEBOK v4</b>, the IEEE Computer Society’s guide to software engineering, sets the coverage of the two software areas. Each of its 18 knowledge areas has at least one matching skill here:</p><ul id="swe"></ul>
+<p><b>SFIA 9</b>, the global digital skills framework, gives the reference name and code shown for a skill. These are nearest matches made for this map, not SFIA’s own mapping. SFIA defines levels of responsibility too, which are not used here. SFIA is a registered trademark of the SFIA Foundation and needs a licence to use.</p>
+<p><b>ANZSIC 2006</b>, the Australian and New Zealand industry classification, anchors the outer ring. Names are adjusted to how consulting teams talk, financial services is split in two, and four divisions are left out: Professional, Scientific and Technical Services (M), Administrative and Support Services (N), Arts and Recreation Services (R) and Other Services (S).</p>
+</div></details>
+<p>First draft. The links, stretch picks and industry priorities are general consulting judgement, informed by the models above. They are not an official capability framework or an assessment of anyone. Your choices stay in this browser.</p>
+</section>
+
+<script>{
+// ---------- DATA: edit here ----------
+const D={ // areas; "stretch" is the ordered list of rounding skills suggested to someone based in that area
+cr:{n:'Software engineering',stretch:'discovery exec-comms data-modelling agents service-design product-management business-case estimation workshops'},
+ap:{n:'Application engineering',stretch:'discovery agents exec-comms data-modelling privacy product-analytics business-case estimation stakeholders'},
+pl:{n:'Platform and architecture',stretch:'discovery exec-comms business-case privacy data-storytelling agents change-adoption estimation operating-model'},
+de:{n:'Data engineering',stretch:'discovery exec-comms business-case agents data-storytelling estimation privacy responsible-ai statistics'},
+ai:{n:'AI engineering',stretch:'discovery business-case change-adoption privacy data-modelling exec-comms service-design statistics operating-model'},
+gv:{n:'Governance and risk',stretch:'workshops agents business-case change-adoption cloud data-storytelling pipelines product-management exec-comms'},
+an:{n:'Analytics',stretch:'stakeholders business-case prompting pipelines machine-learning workshops governance data-strategy ai-evals'},
+ds:{n:'Data science',stretch:'exec-comms discovery pipelines agents change-adoption product-management business-case responsible-ai cicd'},
+st:{n:'Strategy and value',stretch:'agents data-modelling ai-evals data-storytelling sql cloud responsible-ai agile-delivery experimentation'},
+co:{n:'Consulting and delivery',stretch:'coding-agents data-modelling data-storytelling privacy solution-architecture ai-evals commercial sql data-strategy'}};
+// id | name | area | what it is | why it helps a consultant
+const S=`cloud|Cloud platforms|pl|Choosing and running services on the major clouds.|Nearly every client decision lands on a cloud platform, so you can tell what is realistic.
+iac|Infrastructure as code|pl|Defining environments in version-controlled code.|Turns a one-off build into something a client can repeat and own.
+cicd|CI/CD|pl|Automated build, test and release.|Shows clients how to move quickly without breaking things.
+apis|APIs and integration|pl|Connecting systems through stable interfaces.|Most client value is stuck between systems; this gets it moving.
+solution-architecture|Solution architecture|pl|Shaping systems and explaining the trade-offs.|Lets you hold the whole picture and defend a design in the room.
+software-engineering|Software construction|cr|Writing clear, maintainable code.|Good engineering habits lift the quality of everything else you deliver.
+requirements|Requirements|cr|Working out what the software must do.|Clear requirements prevent the most expensive kind of rework.
+software-design|Software design|cr|Structuring code so it is easy to change.|Keeps the cost of the next change low, which clients feel long after you leave.
+domain-design|Domain-driven design|cr|Shaping software around the language of the business.|Gives engineers and the business one shared vocabulary.
+testing|Software testing|cr|Proving software works, and keeps working.|Lets a team change things without fear.
+code-review|Code review and pairing|cr|Improving code and people together.|The fastest way to spread good practice through a client team.
+refactoring|Maintenance and refactoring|cr|Improving code without changing what it does.|Most client code already exists; you need to improve it safely.
+secure-coding|Secure coding|cr|Building software that resists attack.|Finds problems while they are still cheap to fix.
+version-control|Version control|cr|Tracking and managing change.|The base for teamwork, automation and audit.
+computing-foundations|Computing foundations|cr|Algorithms, data structures, networks and systems.|Lets you reason about any new technology from first principles.
+frontend|Front-end engineering|ap|Building what people see and use.|A working screen makes an idea real for a client faster than any document.
+backend|Back-end engineering|ap|Building the logic and services behind an app.|Where business rules live, so you learn how the client really works.
+mobile|Mobile development|ap|Building for phones and tablets.|For many customers the app is the company.
+databases|Database design|ap|Storing application data safely and efficiently.|Links the application world to the data world, where many teams don’t talk.
+performance|Performance engineering|ap|Keeping software fast under load.|Slow systems lose customers and cost more to run.
+accessibility|Accessibility|ap|Making software usable by everyone.|Widens who a service reaches, and is expected in public sector work.
+legacy|Legacy modernisation|ap|Moving old systems forward safely.|Few enterprise clients start from a blank page.
+security|Security and access|pl|Protecting systems, identities and data.|Security review is where many projects stall; you can clear it early.
+observability|Observability|pl|Seeing what live systems are doing.|Gives clients confidence to run what you leave behind.
+reliability|Reliability engineering|pl|Keeping live services dependable.|Shows clients what it takes to run a system, not only launch it.
+platform-engineering|Platform engineering|pl|Giving teams shared, self-service tools.|Raises the speed of every team, not one project.
+sql|SQL|de|Asking questions of structured data.|You can check a claim against the data yourself rather than waiting for someone.
+python|Python|de|The common language of data and AI work.|Lets you automate, prototype and read what the team is building.
+pipelines|Data pipelines|de|Moving and transforming data reliably.|Explains why data is late or wrong, which is often the real client problem.
+streaming|Streaming and events|de|Handling data as it happens.|Helps you judge when a client truly needs real time, and when they don’t.
+data-modelling|Data modelling|de|Structuring data to match how the business works.|Forces the definitions conversation that untangles most data disputes.
+lakehouse|Lakehouse and warehouse|de|Storing data for analysis at scale.|Sits at the centre of most data platform programs.
+data-quality|Data quality|de|Testing that data can be trusted.|Trust in the numbers decides whether anyone uses the work.
+prompting|Prompt and context design|ai|Giving models the right instructions and information.|The quickest way to get useful AI work in any role.
+rag|Retrieval (RAG)|ai|Grounding AI answers in a client’s own content.|The pattern behind many first enterprise AI projects.
+agents|Agent design|ai|AI that plans, uses tools and completes tasks.|Clients are asking where agents fit; you can answer from substance.
+ai-evals|AI evaluation|ai|Measuring whether AI output is good enough.|Turns “it looks good” into evidence a sponsor can approve.
+guardrails|AI guardrails|ai|Keeping AI systems inside safe limits.|Gets AI past the risk team and into production.
+coding-agents|Coding with agents|ai|Directing AI to build and change software.|You can turn an idea into a working prototype during discovery.
+document-ai|Document extraction|ai|Turning documents into structured data.|Paper-heavy processes are a common, easily explained win.
+knowledge-graphs|Knowledge graphs|ai|Representing things and how they relate.|Gives AI and people a shared map of the business.
+governance|Data governance|gv|Who owns data and how decisions about it get made.|Makes improvements last after the project team leaves.
+privacy|Privacy|gv|Handling personal information lawfully and fairly.|In Australia the Privacy Act shapes the design, so raising it early avoids rework.
+lineage|Metadata and lineage|gv|Knowing what data means and where it came from.|Answers “where did this number come from?” with confidence.
+responsible-ai|Responsible AI|gv|Fair, explainable and accountable use of AI.|Boards ask about it first, and it builds trust in everything after.
+master-data|Master data|gv|One agreed version of customers, products and places.|Underpins every single-customer-view request you will hear.
+bi|BI and dashboards|an|Reports people use to run the business.|Often the only part of a data platform the client sees.
+metrics|Metrics layer|an|Shared, consistent definitions of measures.|Ends the argument over whose number is right.
+data-storytelling|Data storytelling|an|Turning analysis into a clear message.|Makes technical work land with people who decide.
+product-analytics|Product analytics|an|Understanding how people use a product.|Connects what was built to what customers did.
+experimentation|Experimentation|an|Testing changes to see what works.|Lets a client learn cheaply before betting big.
+statistics|Statistics|ds|Reasoning about uncertainty and evidence.|Helps you spot a weak claim before it reaches a client slide.
+machine-learning|Machine learning|ds|Learning patterns from data to predict.|You can tell when a simple model beats a generative one.
+forecasting|Forecasting|ds|Estimating what happens next.|Ties directly to budgets, stock and staffing decisions.
+causal|Causal inference|ds|Working out what caused what.|Separates real impact from coincidence when value is questioned.
+deep-learning|Deep learning|ds|Neural networks for language, images and more.|Explains what sits beneath modern AI and where it fails.
+mlops|MLOps|ds|Running models in production.|Moves models out of the notebook, where many stop.
+data-strategy|Data and AI strategy|st|Where data and AI should take the business.|Connects your piece of work to why the client is funding it.
+business-case|Business cases|st|Setting out costs, benefits and risks.|Good ideas get funded when someone can show the value.
+operating-model|Operating models|st|How teams, roles and decisions are organised.|Technology rarely sticks without the right team around it.
+commercial|Commercial acumen|st|How deals, margins and contracts work.|Helps you see what is worth pursuing, for the client and for us.
+product-management|Product management|st|Deciding what to build, for whom and when.|Keeps a team on outcomes rather than a feature list.
+roadmaps|Roadmaps|st|Sequencing change into achievable steps.|Turns an ambition into a first move the client can start on.
+discovery|Discovery and framing|co|Finding the real problem before solving it.|Solving the right problem matters more than any tool choice.
+workshops|Workshop facilitation|co|Helping a group reach a decision.|Gets weeks of email into one good afternoon.
+stakeholders|Stakeholder management|co|Building trust with the people affected.|Projects more often fail on people than on technology.
+exec-comms|Executive communication|co|Being clear and brief with senior leaders.|Puts your thinking in front of the people who can act on it.
+agile-delivery|Agile delivery|co|Delivering in small, visible steps.|Lets clients see progress and change course early.
+estimation|Scoping and estimation|co|Sizing work and being honest about unknowns.|Protects the client, the team and the margin.
+change-adoption|Change and adoption|co|Helping people work in a new way.|A solution has no value until people use it.
+service-design|Service and UX design|co|Designing around what users need.|Keeps the work anchored in someone’s actual day.
+coaching|Coaching and mentoring|co|Helping others grow.|Multiplies your impact, and client teams keep the skill.`.split('\n').map(l=>{const[id,n,d,what,why]=l.split('|');return{id,n,d,what,why}});
+// a | b | closeness 1-3 | what they share
+const E=`sql|data-modelling|3|Good queries depend on well-shaped tables
+sql|python|2|The everyday pair for working with data
+sql|pipelines|3|Most transformations are written in SQL
+sql|lakehouse|3|SQL is how people use the platform
+sql|bi|3|Every dashboard sits on a query
+sql|metrics|2|Metric definitions compile down to queries
+sql|statistics|1|Summarising data comes before inference
+sql|data-quality|2|Most data tests are queries
+python|pipelines|3|Pipelines and their orchestration are often Python
+python|software-engineering|3|Same language, stronger engineering habits
+python|machine-learning|3|The main ML toolkits are Python
+python|statistics|2|Analysis moves from formula to code
+python|agents|2|Agent frameworks are commonly Python
+python|coding-agents|2|You can review what the agent writes
+python|apis|1|Scripts grow into services
+pipelines|lakehouse|3|Pipelines fill the platform
+pipelines|data-quality|3|Tests belong inside the pipeline
+pipelines|streaming|2|Batch thinking extended to live events
+pipelines|cicd|2|Pipelines are code and need safe releases
+pipelines|lineage|2|Each step leaves a trail to record
+pipelines|mlops|2|Models need the same reliable feeds
+pipelines|data-modelling|2|Transformations build the model
+pipelines|observability|1|Knowing about failures before users do
+streaming|apis|2|Two ways for systems to exchange data
+streaming|cloud|2|Usually run as managed cloud services
+streaming|lakehouse|2|Live events land beside batch data
+streaming|solution-architecture|1|Events change how systems are split up
+data-modelling|lakehouse|3|Models give the platform its structure
+data-modelling|metrics|3|Clean models make measures simple
+data-modelling|knowledge-graphs|2|Both describe things and relationships
+data-modelling|master-data|2|Both settle what a “customer” is
+data-modelling|discovery|1|Modelling starts by asking how work happens
+data-modelling|solution-architecture|2|Data shape drives system shape
+lakehouse|cloud|3|Runs on cloud storage and compute
+lakehouse|governance|2|Access and ownership are set here
+lakehouse|bi|2|Where reports read from
+data-quality|governance|3|Owners set the standards tests enforce
+data-quality|master-data|2|Duplicates and mismatches show up first
+data-quality|ai-evals|1|Both define “good enough” and test for it
+cloud|iac|3|The way cloud is set up properly
+cloud|security|3|Identity and access are cloud basics
+cloud|solution-architecture|3|Services are the building blocks
+cloud|observability|2|Logs and metrics come with the platform
+cloud|commercial|1|Usage pricing makes design a cost decision
+iac|cicd|3|Environments ship through the same pipeline
+iac|security|2|Policy can be written and checked as code
+cicd|software-engineering|3|Automated tests make releases routine
+cicd|mlops|3|The same discipline applied to models
+cicd|agile-delivery|2|Small steps need easy releases
+cicd|observability|2|Release, watch, roll back
+apis|software-engineering|3|Interfaces are core engineering work
+apis|solution-architecture|3|Integration is where designs meet reality
+apis|agents|2|Agents act by calling tools through interfaces
+apis|security|2|Every interface is a door to protect
+software-engineering|coding-agents|3|Judgement about code matters more when AI writes it
+software-engineering|agile-delivery|2|Built and practised together
+software-engineering|solution-architecture|2|Design decisions grow out of building
+software-engineering|agents|2|Agents are software, with the same failure modes
+solution-architecture|exec-comms|1|Trade-offs have to be explained to sponsors
+solution-architecture|estimation|2|You can’t size what you haven’t shaped
+solution-architecture|roadmaps|2|Target state leads to a sequence
+solution-architecture|data-strategy|2|Strategy becomes a target design
+security|privacy|3|Privacy relies on secure controls
+security|guardrails|2|Prompt injection is a security problem
+observability|ai-evals|2|Live traces become test cases
+observability|mlops|2|Watching for drift in production
+prompting|rag|3|Retrieval supplies the context
+prompting|agents|3|Agents run on instructions and context
+prompting|coding-agents|3|Clear specs get better code
+prompting|ai-evals|2|You need a test to know a prompt improved
+prompting|document-ai|2|Extraction is prompting to a fixed shape
+prompting|discovery|1|Both reward stating the problem well
+prompting|coaching|1|An easy skill to pass on to any team
+rag|knowledge-graphs|3|Graphs add relationships to retrieval
+rag|agents|2|Retrieval is a common agent tool
+rag|ai-evals|3|Check it found the right source and used it
+rag|document-ai|3|Documents must be parsed before search
+rag|lineage|1|Good metadata makes content findable
+agents|ai-evals|3|Autonomy needs evidence
+agents|guardrails|3|More freedom needs firmer limits
+agents|coding-agents|2|The most mature use of agents
+agents|service-design|1|Someone has to design the hand-off to people
+agents|operating-model|1|Agents change who does which work
+ai-evals|guardrails|2|Limits need testing too
+ai-evals|statistics|2|Sampling and confidence apply here
+ai-evals|experimentation|2|Offline tests, then live comparison
+ai-evals|responsible-ai|2|Evidence for fairness and safety claims
+guardrails|responsible-ai|3|Principles turned into working controls
+guardrails|privacy|2|Stops personal data leaking through AI
+document-ai|data-quality|2|Extracted fields need validating
+document-ai|deep-learning|1|Vision models read the page
+knowledge-graphs|lineage|2|A catalogue is a graph of data
+knowledge-graphs|master-data|2|Entities need one identity
+coding-agents|product-management|1|Cheaper building makes choosing matter more
+governance|privacy|3|Ownership makes compliance workable
+governance|lineage|3|You can’t govern what you can’t see
+governance|master-data|3|Shared records need clear owners
+governance|responsible-ai|2|AI oversight builds on data oversight
+governance|operating-model|2|Decision rights have to live somewhere
+governance|metrics|2|Someone owns each definition
+governance|change-adoption|1|Ownership is a change in behaviour
+privacy|responsible-ai|3|Both ask what people would expect
+privacy|discovery|1|Early questions reveal personal data
+lineage|metrics|2|Traces a measure back to its source
+responsible-ai|data-strategy|2|Sets the bounds of the ambition
+responsible-ai|stakeholders|1|Trust is earned with the people affected
+bi|metrics|3|Consistent numbers across reports
+bi|data-storytelling|3|From showing data to making a point
+bi|product-analytics|2|Same craft, aimed at user behaviour
+bi|service-design|1|A dashboard is a product with users
+bi|stakeholders|1|Reports start with what people need to decide
+metrics|product-analytics|2|Shared definitions of active, retained, converted
+metrics|business-case|1|Benefits need an agreed measure
+data-storytelling|exec-comms|3|Lead with the point, then the proof
+data-storytelling|statistics|2|Be clear without overclaiming
+data-storytelling|workshops|1|A good chart starts the conversation
+product-analytics|experimentation|3|Spot a pattern, then test it
+product-analytics|product-management|3|Evidence for what to build next
+product-analytics|service-design|2|What people did, beside why
+experimentation|causal|3|A test is the cleanest route to cause
+experimentation|statistics|3|Sample size and significance
+experimentation|product-management|2|Learn before committing
+statistics|machine-learning|3|The foundations of modelling
+statistics|causal|3|Same tools, a harder question
+statistics|forecasting|3|Trend, season and uncertainty
+machine-learning|deep-learning|3|The next level of model complexity
+machine-learning|mlops|3|Getting the model used
+machine-learning|forecasting|2|Learned models for time series
+machine-learning|ai-evals|2|Held-out testing carries straight over
+machine-learning|responsible-ai|1|Models can carry bias forward
+forecasting|business-case|2|Projections drive the numbers
+causal|business-case|2|Shows the benefit was real
+deep-learning|rag|2|Embeddings come from neural networks
+deep-learning|prompting|1|Knowing how models work explains odd output
+deep-learning|mlops|2|Large models are demanding to serve
+mlops|cloud|2|Training and serving run on cloud
+data-strategy|business-case|3|Ambition needs funding
+data-strategy|operating-model|3|Strategy needs an organisation to run it
+data-strategy|roadmaps|3|Vision into sequence
+data-strategy|exec-comms|2|Leaders have to be able to repeat it
+business-case|commercial|3|Both are about value and cost
+business-case|estimation|3|Costs come from the estimate
+business-case|exec-comms|2|A sponsor has to say yes
+operating-model|change-adoption|3|New roles mean new habits
+operating-model|agile-delivery|1|How teams are formed shapes delivery
+commercial|estimation|2|Scope, price and margin move together
+commercial|stakeholders|2|Relationships lead to work
+product-management|roadmaps|3|Choosing what comes next
+product-management|agile-delivery|3|Priorities feed each sprint
+product-management|service-design|3|Desirable as well as doable
+product-management|discovery|2|Start with the user’s problem
+roadmaps|estimation|2|Sequence depends on size
+roadmaps|stakeholders|1|Order is negotiated
+discovery|workshops|3|Workshops are where much discovery happens
+discovery|stakeholders|2|Listen before proposing
+discovery|service-design|3|Both begin with user research
+discovery|estimation|2|Fewer surprises, better sizing
+workshops|stakeholders|3|Aligning people in one room
+workshops|coaching|2|Drawing answers out of others
+workshops|exec-comms|2|Reading and steering a room
+stakeholders|exec-comms|3|Trust built through clear messages
+stakeholders|change-adoption|3|People back what they helped shape
+change-adoption|coaching|3|Support people as they learn
+change-adoption|service-design|2|Easier to adopt when it fits the work
+agile-delivery|estimation|2|Re-size as you learn
+agile-delivery|coaching|2|Leading a team by helping it improve
+software-engineering|software-design|3|Writing code well means structuring it well
+software-engineering|testing|3|Tests are written alongside the code
+software-engineering|refactoring|3|The daily habit of leaving code better
+software-engineering|code-review|3|Shared standards, applied together
+software-engineering|version-control|3|Every change is tracked
+software-engineering|secure-coding|2|Safe habits belong in everyday coding
+software-engineering|computing-foundations|2|Theory behind practical choices
+software-engineering|backend|3|Services are where most code lives
+software-engineering|frontend|3|The same craft in the browser
+software-engineering|mobile|2|The same craft on a device
+requirements|discovery|3|Discovery finds the need, requirements pin it down
+requirements|testing|3|A good requirement can be tested
+requirements|domain-design|2|Both depend on precise language
+requirements|product-management|2|Priorities decide which ones matter
+requirements|prompting|2|Clear specifications steer people and AI alike
+requirements|coding-agents|2|Agents build what you specify
+requirements|service-design|2|User needs become requirements
+requirements|agile-delivery|2|Refined a slice at a time
+software-design|domain-design|3|The model gives the code its shape
+software-design|solution-architecture|3|The same thinking at a different scale
+software-design|refactoring|3|Good design emerges through steady change
+software-design|testing|2|Code that is hard to test is often badly shaped
+software-design|backend|2|Boundaries matter most in services
+software-design|code-review|2|Where design choices get discussed
+domain-design|data-modelling|3|Both model the business
+domain-design|knowledge-graphs|2|Concepts and relationships made explicit
+domain-design|workshops|2|Models are discovered with the business in the room
+domain-design|solution-architecture|2|Domain boundaries suggest system boundaries
+domain-design|legacy|2|Finds the seams to split an old system along
+domain-design|backend|2|Business rules live in services
+testing|cicd|3|Tests decide what is safe to release
+testing|refactoring|3|Tests make change safe
+testing|ai-evals|2|The same discipline for less predictable output
+testing|data-quality|2|The same idea applied to data
+testing|performance|2|Proving speed as well as correctness
+testing|accessibility|2|Part of checking software works for everyone
+code-review|coaching|2|Feedback that helps someone improve
+code-review|version-control|2|Reviews happen on proposed changes
+code-review|coding-agents|2|Reviewing AI output is now routine
+code-review|secure-coding|2|A second pair of eyes catches holes
+refactoring|legacy|3|The core skill for changing old systems
+refactoring|coding-agents|1|Agents speed up large mechanical changes
+secure-coding|security|3|Security applied at the level of code
+secure-coding|apis|2|Validate what crosses the boundary
+secure-coding|guardrails|1|Treat every input as untrusted
+version-control|cicd|3|A commit starts the pipeline
+version-control|iac|2|Infrastructure tracked like code
+computing-foundations|databases|2|Indexes and transactions explained
+computing-foundations|performance|2|Knowing why something is slow
+computing-foundations|machine-learning|1|Algorithms and complexity carry over
+computing-foundations|python|1|Theory made practical
+frontend|service-design|3|Designs become working screens
+frontend|accessibility|3|Most barriers are created or removed here
+frontend|mobile|3|Similar patterns on another screen
+frontend|apis|2|Screens are fed by interfaces
+frontend|product-analytics|2|Where user behaviour is recorded
+frontend|performance|2|People notice slow pages first
+frontend|bi|1|Custom dashboards are web apps
+backend|apis|3|Services are reached through interfaces
+backend|databases|3|Services read and write stored data
+backend|python|2|A common language for services
+backend|cloud|2|Where services run
+backend|streaming|1|Services publish and react to events
+backend|performance|2|Load is handled here
+mobile|apis|2|Apps depend on remote services
+mobile|service-design|2|Small screens reward good design
+mobile|accessibility|2|Devices ship with assistive features
+mobile|product-analytics|2|Retention is the test of an app
+databases|sql|3|The language of relational databases
+databases|data-modelling|3|The same ideas tuned for transactions
+databases|lakehouse|2|Operational stores feed analytical ones
+databases|performance|2|Queries are a usual suspect
+performance|observability|2|Measure before you tune
+performance|reliability|2|Slow can be as bad as down
+performance|cloud|1|Speed traded against cost
+accessibility|service-design|3|Inclusive from the first sketch
+accessibility|responsible-ai|1|Both ask who gets left out
+legacy|solution-architecture|2|Choosing what to keep, replace or retire
+legacy|cloud|2|Often the destination
+legacy|apis|2|Wrap the old while building the new
+legacy|change-adoption|1|People are attached to the old way
+legacy|business-case|1|Doing nothing has a cost too
+reliability|observability|3|You can’t protect what you can’t see
+reliability|cloud|2|Designing for failure
+reliability|cicd|2|Safe, small, reversible releases
+reliability|platform-engineering|2|Dependability built into shared tools
+reliability|mlops|1|Models are live services too
+platform-engineering|cicd|3|Shared pipelines are the first product
+platform-engineering|iac|3|Self-service environments
+platform-engineering|cloud|2|Makes cloud easier to use well
+platform-engineering|product-management|1|Internal teams are the customers
+platform-engineering|operating-model|1|Changes how teams depend on each other`.split('\n').map(l=>{const[a,b,w,t]=l.split('|');return{a,b,w:+w,t}});
+// Industries, clockwise from top left: id | name | ANZSIC 2006 division | what is distinctive in Australia and New Zealand
+const I=`banking|Banking and lending|K Financial and Insurance Services|Prudential oversight, financial crime controls and open banking sit over long-lived core systems.
+insurance|Insurance and super|K Financial and Insurance Services|Long-term promises to customers, so pricing, claims and advice are heavily regulated.
+public-sector|Public sector|O Public Administration and Safety|Everyone is a user, spending is scrutinised, and decisions must be explainable.
+health|Health and care|Q Health Care and Social Assistance|Very sensitive records, clinical safety and many systems that need to share data.
+education|Education|P Education and Training|Student journeys that span years, tight budgets and strong views from staff.
+telco-media|Telecoms and media|J Information Media and Telecommunications|Huge event volumes, subscriber churn and services that must stay up.
+travel|Travel and hospitality|H Accommodation and Food Services|Sharp swings in demand, thin margins and loyalty won through experience.
+retail|Retail and consumer|G Retail Trade; F Wholesale Trade|Fast cycles, thin margins, and customers moving between store, site and app.
+transport|Transport and logistics|I Transport, Postal and Warehousing|Physical networks where timing, location and disruption drive cost.
+manufacturing|Manufacturing and auto|C Manufacturing|Complex supply chains, plant data, and dealers between maker and customer.
+agriculture|Agriculture and food|A Agriculture, Forestry and Fishing|Weather and season risk, remote sites, and traceability from farm to export.
+mining|Mining and resources|B Mining|Remote, high-value assets where safety and downtime come first.
+energy|Energy and utilities|D Electricity, Gas, Water and Waste Services|Critical infrastructure, metering data at scale and a changing energy mix.
+property|Property and construction|E Construction; L Rental, Hiring and Real Estate Services|Long projects, many contractors and information scattered across documents.`.split('\n').map(l=>{const[id,n,az,what]=l.split('|');return{id,n,az,what}});
+// industry | skill | why it matters there (most important first)
+const IS=`banking|security|Trust and regulation both depend on it
+banking|lineage|Reported numbers must be traceable to source
+banking|legacy|Core systems are often decades old
+banking|privacy|Financial records are personal
+banking|apis|Open banking and payments run on them
+banking|streaming|Fraud has to be caught as it happens
+banking|responsible-ai|Lending decisions must be fair and explained
+insurance|document-ai|Claims arrive as forms, letters and photos
+insurance|statistics|Pricing risk is a statistical business
+insurance|legacy|Old policies still run on old platforms
+insurance|guardrails|AI must not stray into unlicensed advice
+insurance|master-data|Members and policies are often duplicated
+insurance|change-adoption|Claims and contact teams feel every change
+public-sector|accessibility|Services have to work for everyone
+public-sector|privacy|People can’t choose another provider
+public-sector|stakeholders|Many agencies, unions and communities have a say
+public-sector|responsible-ai|Automated decisions affect rights
+public-sector|business-case|Spending must be justified in the open
+public-sector|requirements|Procurement relies on clear specifications
+public-sector|service-design|Policy only works if people can use it
+health|privacy|Health records are among the most sensitive
+health|apis|Care depends on systems sharing records
+health|ai-evals|A wrong answer can harm a patient
+health|data-quality|Clinicians act on what the record says
+health|change-adoption|Clinicians have little time to learn new tools
+health|causal|Did the treatment make the difference?
+education|service-design|Students judge you by everyday digital services
+education|privacy|Many of the people involved are young
+education|rag|Course and policy content is large and scattered
+education|bi|Retention and progress need watching
+education|stakeholders|Academic staff expect to be consulted
+telco-media|streaming|Networks and viewers produce constant events
+telco-media|reliability|Outages are public and immediate
+telco-media|machine-learning|Predicting churn and recommending content
+telco-media|product-analytics|Subscriptions live or die on usage
+telco-media|performance|Peaks arrive all at once
+telco-media|experimentation|Small gains multiply across many subscribers
+travel|forecasting|Price and staffing follow demand
+travel|mobile|The phone is with the traveller all trip
+travel|experimentation|Booking journeys reward constant testing
+travel|apis|Bookings pass through many partners
+travel|service-design|Experience is the product
+retail|forecasting|Stock in the right place at the right time
+retail|experimentation|Offers and layouts can be tested quickly
+retail|product-analytics|Shows where shoppers drop out
+retail|master-data|One view of products and customers
+retail|frontend|The site is a storefront
+retail|performance|Slow pages lose sales, most of all at peak
+transport|streaming|Vehicles and parcels report as they move
+transport|forecasting|Volumes drive fleet and crew plans
+transport|apis|Handovers cross many companies
+transport|knowledge-graphs|A network is naturally a graph
+transport|reliability|Freight does not wait for a system to return
+transport|mobile|Drivers and crews work from devices
+manufacturing|streaming|Machines report condition constantly
+manufacturing|master-data|Parts, products and suppliers must match
+manufacturing|forecasting|Production follows expected demand
+manufacturing|machine-learning|Spots faults before they stop a line
+manufacturing|data-quality|Dealer and supplier data arrives in every shape
+manufacturing|apis|Suppliers, plants and dealers need connecting
+agriculture|forecasting|Yield and price depend on season
+agriculture|lineage|Buyers want proof of origin
+agriculture|mobile|Work happens in the field, often offline
+agriculture|deep-learning|Images show crop and animal health
+agriculture|data-quality|Records come from many small producers
+mining|streaming|Equipment sensors never stop
+mining|machine-learning|Predicting failure avoids costly downtime
+mining|reliability|Remote sites need systems that cope alone
+mining|change-adoption|Crews must trust a tool before relying on it
+mining|document-ai|Decades of reports and logs sit in files
+mining|security|Operational systems are a target
+energy|security|Critical infrastructure carries extra duties
+energy|forecasting|Supply has to match demand
+energy|streaming|Meters and grid sensors report constantly
+energy|lakehouse|Metering data is large and kept for years
+energy|governance|Market and regulator reporting needs clear owners
+energy|reliability|People depend on the service every minute
+property|document-ai|Contracts, drawings and permits hold the facts
+property|estimation|Cost overruns are the standing risk
+property|master-data|Sites and assets are named differently everywhere
+property|stakeholders|Many contractors share one outcome
+property|mobile|Site teams work from a phone
+property|knowledge-graphs|Links assets, spaces and documents`.split('\n').map(l=>{const[i,s,t]=l.split('|');return{i,s,t}});
+// nearest match in published models (our mapping, not theirs)
+const SF={ACIN:'Accessibility and inclusion',AIDE:'AI and data ethics',ARCH:'Solution architecture',ASUP:'Application support',AVMT:'Availability management',BIDM:'Bid/proposal management',BINT:'Business intelligence',BSMO:'Business modelling',BUSA:'Business situation analysis',CFMG:'Configuration management',CIPM:'Organisational change management',CNSL:'Consultancy',DAAN:'Data analytics',DATM:'Data management',DATS:'Data science',DBDS:'Database design',DEMG:'Delivery management',DENG:'Data engineering',DEPL:'Deployment',DLMG:'Systems development management',DTAN:'Data modelling and design',HCEV:'User experience design',IFDN:'Infrastructure design',INVA:'Investment appraisal',IRMG:'Information management',ITOP:'Infrastructure operations',ITSP:'Strategic planning',MEAS:'Measurement',MLNG:'Machine learning',NFTS:'Non-functional testing',OFCL:'Organisational facilitation',ORDI:'Organisation design and implementation',PDSV:'Professional development',PEDP:'Information and data compliance',PROD:'Product management',PROG:'Programming/software development',QUAS:'Quality assurance',REQM:'Requirements definition and management',RLMT:'Stakeholder relationship management',SALE:'Selling',SCTY:'Information security',SINT:'Systems integration and build',SLEN:'Systems and software lifecycle engineering',SWDN:'Software design',TEST:'Functional testing',VISL:'Data visualisation',VUAS:'Vulnerability assessment'};
+const SM=Object.fromEntries('cloud IFDN,iac IFDN,cicd DEPL,apis SINT,solution-architecture ARCH,security SCTY,observability ITOP,reliability AVMT,platform-engineering SLEN,sql DAAN,python PROG,pipelines DENG,streaming DENG,data-modelling DTAN,lakehouse DBDS,data-quality DATM,guardrails AIDE,coding-agents PROG,governance DATM,privacy PEDP,lineage IRMG,responsible-ai AIDE,master-data DATM,bi BINT,metrics MEAS,data-storytelling VISL,statistics DATS,machine-learning MLNG,forecasting DATS,causal DATS,deep-learning MLNG,mlops MLNG,data-strategy ITSP,business-case INVA,operating-model ORDI,commercial SALE,product-management PROD,roadmaps ITSP,discovery BUSA,workshops OFCL,stakeholders RLMT,exec-comms CNSL,agile-delivery DEMG,estimation BIDM,change-adoption CIPM,service-design HCEV,coaching PDSV,software-engineering PROG,requirements REQM,software-design SWDN,domain-design BSMO,testing TEST,code-review QUAS,refactoring ASUP,secure-coding VUAS,version-control CFMG,frontend PROG,backend PROG,mobile PROG,databases DBDS,performance NFTS,accessibility ACIN,legacy DLMG'.split(',').map(x=>x.split(' ')));
+const SW=[['Software requirements','requirements'],['Software architecture','solution-architecture'],['Software design','software-design'],['Software construction','software-engineering'],['Software testing','testing'],['Software engineering operations','reliability cicd'],['Software maintenance','refactoring legacy'],['Software configuration management','version-control'],['Software engineering management','estimation'],['Software engineering process','agile-delivery'],['Software engineering models and methods','domain-design'],['Software quality','code-review performance'],['Software security','secure-coding'],['Software engineering professional practice','coaching'],['Software engineering economics','business-case'],['Computing foundations','computing-foundations'],['Mathematical foundations','statistics'],['Engineering foundations','experimentation']];
+// ---------- end of data ----------
+const HUE={cr:[20,.15],ap:[48,.14],pl:[80,.11],de:[130,.12],ai:[162,.1],ds:[200,.09],an:[238,.12],gv:[268,.15],st:[302,.16],co:[345,.16]},ORDER=Object.keys(HUE);
+const SHORT={cr:['Software engineering','Software'],ap:['Application engineering','App engineering','Apps'],pl:['Platform and architecture','Platform'],de:['Data engineering','Data eng.'],ai:['AI engineering','AI'],ds:['Data science','Science'],an:['Analytics'],gv:['Governance and risk','Governance','Risk'],st:['Strategy and value','Strategy'],co:['Consulting and delivery','Consulting']};
+const vars=d=>{const[h,c]=HUE[d];return`--b:oklch(.52 ${c} ${h});--k:light-dark(oklch(.52 ${c} ${h}),oklch(.77 ${c} ${h}));--wash:light-dark(oklch(.95 .035 ${h}),oklch(.27 .045 ${h}))`};
+const $=i=>document.getElementById(i),by=Object.fromEntries(S.map(s=>[s.id,s])),bi=Object.fromEntries(I.map(i=>[i.id,i])),adj={};
+S.forEach(s=>adj[s.id]=[]);E.forEach(e=>{adj[e.a].push({id:e.b,w:e.w,t:e.t});adj[e.b].push({id:e.a,w:e.w,t:e.t})});
+const LV={3:'Very close',2:'Close',1:'Related'},KEY='skills-map-have';
+let ind='',have=new Set,main='pipelines',near=[],far=[],G=null;
+try{have=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(i=>by[i]));ind=localStorage.getItem('skills-map-industry')||'';if(!bi[ind])ind=''}catch{}
+const pri=()=>IS.filter(x=>x.i===ind);
+
+// cheapest route from anything you already have to the target; closer links cost less
+function route(to){
+  const cost={},prev={},open=new Set;
+  [main,...have].forEach(i=>{cost[i]=0;open.add(i)});
+  while(open.size){const u=[...open].sort((a,b)=>cost[a]-cost[b])[0];open.delete(u);if(u===to)break;
+    for(const n of adj[u]){const c=cost[u]+[0,2.4,1.5,1][n.w];if(!(n.id in cost)||c<cost[n.id]){cost[n.id]=c;prev[n.id]=u;open.add(n.id)}}}
+  const p=[to];while(prev[p[0]])p.unshift(prev[p[0]]);return p}
+function compute(){
+  if(!main){near=[];far=[];return}
+  near=adj[main].filter(n=>!have.has(n.id)).sort((a,b)=>b.w-a.w||(by[b.id].d===by[main].d)-(by[a.id].d===by[main].d));
+  const nb=new Set(adj[main].map(n=>n.id)),ok=i=>i!==main&&!nb.has(i)&&!have.has(i),top=pri().map(x=>x.s).filter(ok).slice(0,3);
+  far=[...new Set([...top,...D[by[main].d].stretch.split(' ').filter(ok)])].slice(0,5).map(i=>({id:i,p:route(i)}))}
+
+// ---------- fixed content ----------
+$('pick').innerHTML='<option value="">Choose a skill</option>'+Object.entries(D).map(([d,v])=>`<optgroup label="${v.n}">${S.filter(s=>s.d===d).map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}</optgroup>`).join('');
+$('ind').innerHTML='<option value="">Any industry</option>'+I.map(i=>`<option value="${i.id}">${i.n}</option>`).join('');
+$('labels').innerHTML=ORDER.map(d=>S.filter(s=>s.d===d).map(s=>`<button class="s" data-s="${s.id}" data-toggle style="${vars(d)}"><i>${s.n}</i></button>`).join('')).join('');
+$('groups').innerHTML=ORDER.map(d=>`<section style="${vars(d)}"><h3>${D[d].n}</h3><div>${S.filter(s=>s.d===d).map(s=>`<button class="chip" data-s="${s.id}" data-toggle><i>${s.n}</i></button>`).join('')}</div></section>`).join('');
+$('rim').innerHTML=I.map(i=>`<button class="t" data-ind="${i.id}">${i.n}</button>`).join('');
+$('rimchips').innerHTML=I.map(i=>`<button class="chip" data-ind="${i.id}">${i.n}</button>`).join('');
+$('swe').innerHTML=SW.map(([k,v])=>`<li>${k} <span>→ ${v.split(' ').map(x=>by[x].n).join(', ')}</span></li>`).join('');
+$('dir').innerHTML=Object.entries(D).map(([d,v])=>`<section><h3>${v.n}</h3>${S.filter(s=>s.d===d).map(s=>`<p><b>${s.n}.</b> ${s.what} <span>Linked to ${adj[s.id].map(n=>by[n.id].n).join(', ')}.${SM[s.id]?` SFIA: ${SF[SM[s.id]]} (${SM[s.id]}).`:''}</span></p>`).join('')}</section>`).join('');
+
+// ---------- wheel geometry ----------
+const GAP=.7,UNIT=360/(S.length+GAP*ORDER.length),ANG={},SPAN={};
+{let a=-90-UNIT*5;for(const d of ORDER){const m=S.filter(s=>s.d===d);SPAN[d]=[a,a+m.length*UNIT];m.forEach((s,i)=>ANG[s.id]=a+(i+.5)*UNIT);a+=(m.length+GAP)*UNIT}}
+const pt=(a,r)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)].map(v=>+v.toFixed(1)),norm=a=>((a%360)+360)%360;
+const arc=(a,b,r,rev)=>rev?`M${pt(b,r)}A${r} ${r} 0 0 0 ${pt(a,r)}`:`M${pt(a,r)}A${r} ${r} 0 0 1 ${pt(b,r)}`;
+const seg=(a,b,p,q)=>`M${pt(a,p)}L${pt(a,q)}A${q} ${q} 0 0 1 ${pt(b,q)}L${pt(b,p)}A${p} ${p} 0 0 0 ${pt(a,p)}Z`;
+const IW=360/I.length,ia=k=>-90+(k-2)*IW,cv=document.createElement('canvas').getContext('2d');
+const svg=$('map').querySelector('svg');
+function layout(){
+  const W=$('wheel').clientWidth;if(!W)return;
+  const bleed=W<760?Math.min(12,(innerWidth-W)/2-3):0,Z=Math.min(W+2*bleed,1060),small=Z<700,rim=!small&&Z>=800,R=Z/2;
+  cv.font='700 '+(Z>900?13.5:13)+'px Figtree,sans-serif';
+  const L=Math.max(...S.map(s=>cv.measureText(s.n).width))+(Z>900?30:16),rw=rim?(Z>940?42:26):0;
+  G={Z,R,rw,small,bw:small?20:Z>900?26:22};
+  G.out=small?R-2:R-rw-(rim?5:1);G.lab=small?G.out:G.out-L;G.dot=G.lab-(small?0:5)-G.bw-3;
+  const m=$('map');m.style.width=m.style.height=Z+'px';m.style.marginLeft=bleed?-bleed+'px':'';
+  $('labels').hidden=small;$('groups').hidden=!small;$('rim').hidden=!rim;$('rimchips').hidden=rim;
+  if(!small)document.querySelectorAll('.s').forEach(e=>{const a=ANG[e.dataset.s],f=norm(a)>90&&norm(a)<270,h=Math.min(22,G.lab*UNIT*Math.PI/180+1);
+    e.style.cssText=vars(by[e.dataset.s].d)+`;left:${R}px;top:${R-h/2}px;width:${L}px;height:${h}px;font-size:${Z>900?13.5:13}px;line-height:${Math.min(20,h-2)}px;justify-content:${f?'flex-end':'flex-start'};transform:rotate(${a}deg) translateX(${f?G.out-1:G.lab+1}px)${f?' rotate(180deg)':''}`});
+  if(rim)document.querySelectorAll('.t').forEach((e,k)=>{const a=ia(k)+IW/2,[x,y]=pt(a,R-rw/2),dn=norm(a)>0&&norm(a)<180,w=(R-rw)*IW*Math.PI/180-6;
+    e.style.cssText=`left:${R+x-w/2}px;top:${R+y-rw/2}px;width:${w}px;height:${rw}px;line-height:${rw}px;font-size:${Z>940?14.5:13}px;transform:rotate(${dn?a-90:a+90}deg)`});
+  // fixed artwork: rim, coloured areas, names on the band, every link
+  const fs=Z>900?14:13;cv.font=`600 ${fs}px Figtree,sans-serif`;
+  let o=rim?`<circle r="${R-rw/2}" fill="none" stroke="var(--rim)" stroke-width="${rw}"/>`:'';
+  G.rimTicks=rim?`<path d="${I.map((_,k)=>`M${pt(ia(k),R-rw)}L${pt(ia(k),R)}`).join('')}" stroke="var(--bg)" stroke-width="3"/>`:'';
+  for(const d of ORDER){const[a,b]=SPAN[d],q=G.dot+3,r=q+G.bw/2,mid=norm((a+b)/2),low=mid>0&&mid<180,x=UNIT*.18,len=(b-a+2*x)*Math.PI/180*r-8;
+    if(!small)o+=`<path style="${vars(d)}" fill="var(--wash)" d="${seg(a,b,q+G.bw,G.out)}"/>`;
+    o+=`<path style="${vars(d)}" fill="var(--b)" d="${seg(a-x,b+x,q,q+G.bw)}"/>`;
+    const n=SHORT[d].find(n=>cv.measureText(n).width<=len);
+    if(n&&!small)o+=`<path id="tp-${d}" fill="none" d="${arc(a-x,b+x,r,low)}"/><text fill="#fff" font-size="${fs}" font-weight="600" text-anchor="middle" dominant-baseline="central"><textPath href="#tp-${d}" startOffset="50%">${n}</textPath></text>`}
+  G.base=o;G.all=`<path d="${E.map(e=>chord(e.a,e.b)).join('')}" fill="none" stroke="var(--ink)" stroke-width=".8" opacity="${small?.13:.1}"/>`;
+  $('wheel').style.setProperty('--st',Math.min(12,innerHeight-$('wheel').offsetHeight-12)+'px');
+  svg.setAttribute('viewBox',`${-R} ${-R} ${Z} ${Z}`);draw()}
+const chord=(x,y)=>`M${pt(ANG[x],G.dot)}C${pt(ANG[x],G.dot*.36)} ${pt(ANG[y],G.dot*.36)} ${pt(ANG[y],G.dot)}`;
+function draw(){
+  if(!G)return;let o=G.base;const k=I.findIndex(i=>i.id===ind),iw=new Set(IS.filter(x=>x.s===main).map(x=>x.i)),f=G.Z/1060;
+  if(G.rw){I.forEach((i,j)=>{if(j===k||(iw.has(i.id)&&k<0))o+=`<path fill="none" stroke="var(--ink)" stroke-width="${j===k?G.rw:4}" d="${arc(ia(j),ia(j)+IW,j===k?G.R-G.rw/2:G.R-G.rw+2)}"/>`});o+=G.rimTicks}
+  o+=G.all;
+  if(main)o+=`<g style="${vars(by[main].d)}" fill="none" stroke="var(--k)">${near.map(n=>`<path d="${chord(main,n.id)}" stroke-width="${Math.max(1.3,[0,1.5,3,5.5][n.w]*Math.max(.6,f))}"/>`).join('')}</g><path fill="none" stroke="var(--ink)" stroke-width="${G.small?1.8:2.5}" stroke-linecap="round" stroke-dasharray="${G.small?'1 5':'2 7'}" d="${far.map(x=>x.p.slice(1).map((b,i)=>chord(x.p[i],b)).join('')).join('')}"/>`;
+  svg.innerHTML=o}
+
+// ---------- results ----------
+function render(){
+  compute();const m=by[main],nn=new Set(near.map(n=>n.id)),ff=new Set(far.map(f=>f.id)),pr=pri(),ps=Object.fromEntries(pr.map(x=>[x.s,x.t])),wh=IS.filter(x=>x.s===main),iw=new Set(wh.map(x=>x.i)),low=ind&&bi[ind].n.toLowerCase();
+  $('pick').value=main;$('ind').value=ind;$('pk').hidden=!ind;$('reset').disabled=!main&&!ind;$('map').classList.toggle('idle',!main&&!ind);
+  document.querySelector('.key').style.cssText=m?vars(m.d):'';
+  document.querySelectorAll('[data-s]').forEach(e=>{const i=e.dataset.s;e.className=(e.closest('#labels')?'s':'chip')+(i===main?' m':nn.has(i)?' n':ff.has(i)?' f':'')+(ps[i]?' p':'')+(have.has(i)&&i!==main?' h':'');e.setAttribute('aria-pressed',i===main)});
+  document.querySelectorAll('#rim .t,#rimchips .chip').forEach(e=>{const i=e.dataset.ind;e.className=(e.closest('#rim')?'t':'chip')+(i===ind?' on':iw.has(i)&&!ind?' w1':'');e.setAttribute('aria-pressed',i===ind)});
+  const hb=i=>`<button class="have" data-have="${i}" aria-label="Mark ${by[i].n} as a skill I have">Have it</button>`,tag=i=>ps[i]?`<span class="tag">Matters in ${low}</span>`:'',done='<p class="lv">You have marked all of these as skills you have.</p>';
+  const li=n=>`<li class="li"><u style="border-top:${[0,2,4,7][n.w]}px solid var(--k)"></u><div><button class="go" data-go="${n.id}">${by[n.id].n}</button><span class="lv">${LV[n.w]}</span> ${tag(n.id)}</div>${hb(n.id)}<p>${n.t}.</p></li>`;
+  $('res').style.cssText=m?vars(m.d):'';
+  $('res').innerHTML=!m?`<div><h2>${ind?bi[ind].n:'Where do you start?'}</h2><p class="sub">${ind?`${pr.length} skills are marked with a diamond. Pick your main skill to see how to reach them.`:'Choose any skill, or an industry, to begin.'}</p></div>`:
+`<div><h2>${m.n}</h2><p class="sub">${m.what}${SM[main]?` Nearest SFIA 9 skill: ${SF[SM[main]]} (${SM[main]}).`:' No close match in SFIA 9.'}</p></div><div class="cols"><section><h3>Closest skills to grow into</h3><ul>${near.slice(0,5).map(li).join('')||done}</ul>${near.length>5?`<details><summary>Show ${near.length-5} more</summary><ul>${near.slice(5).map(li).join('')}</ul></details>`:''}</section>
+<section><h3>Stretch skills to round you out</h3><ul>${far.map(f=>`<li class="li"><u style="border-top:3px dotted var(--ink)"></u><div><button class="go" data-go="${f.id}">${by[f.id].n}</button> ${tag(f.id)}</div>${hb(f.id)}<p class="v">${ps[f.id]?ps[f.id]+'.':by[f.id].why}</p><p>${f.p.length>2?`From ${by[f.p[0]].n}, via ${f.p.slice(1,-1).map(i=>by[i].n).join(', then ')}`:`One step from ${by[f.p[0]].n}, which you have`}.</p></li>`).join('')||done}</ul></section></div>`;
+  $('industry').hidden=!m&&!ind;
+  $('industry').firstElementChild.innerHTML=ind?`<h2>What matters in ${low}</h2><p>${bi[ind].what}</p><div id="ig">${pr.map(x=>`<div><button class="go" data-go="${x.s}">${by[x.s].n}</button><p>${x.t}.${x.s===main?' This is your main skill.':have.has(x.s)?' ✓ You have this.':''}</p></div>`).join('')}</div><p style="font-size:15px;margin-top:22px">Based on ANZSIC division ${bi[ind].az}.</p>`:
+    m?`<h2>Where ${m.n==='SQL'||m.n==='CI/CD'||/^(API|AI|BI|ML|Python|Agile)/.test(m.n)?m.n:m.n[0].toLowerCase()+m.n.slice(1)} stands out</h2>${wh.length?`<div id="ig">${wh.map(x=>`<div><button class="go" data-ind="${x.i}">${bi[x.i].n}</button><p>${x.t}.</p></div>`).join('')}</div>`:'<p>Useful in every industry, so none is singled out. Choose an industry to see what matters most there.</p>'}`:'';
+  const all=new Set([main,...have].filter(Boolean)),held=[...have].filter(i=>i!==main);
+  $('bars').innerHTML=ORDER.map(d=>{const t=S.filter(s=>s.d===d),h=t.filter(s=>all.has(s.id)).length;return`<div style="${vars(d)}"><span>${D[d].n}</span><span>${h} of ${t.length}</span><u><b style="width:${h/t.length*100}%"></b></u></div>`}).join('');
+  $('held').innerHTML=held.length?'<span>Skills you have (select to remove):</span>'+held.map(i=>`<button class="have" data-have="${i}" aria-label="Remove ${by[i].n}">${by[i].n} ×</button>`).join('')+'<button class="have" id="clear">Clear all</button>':'';
+  G?draw():layout()}
+
+function go(id,push){if(id&&!by[id])return;main=id;if(push&&location.hash.slice(1)!==id)location.hash=id;else render()}
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},setInd=i=>{ind=i;store('skills-map-industry',ind);render()};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;$('tip').hidden=true;const q=t.dataset;
+  if(t.id==='reset'){main='';setInd('');go('',1)}
+  else if(t.id==='clear'){have.clear();store(KEY,'[]');render()}
+  else if(q.ind)setInd(q.ind===ind?'':q.ind);
+  else if(q.have){have.has(q.have)?have.delete(q.have):have.add(q.have);store(KEY,JSON.stringify([...have]));render()}
+  else if(q.s)go(q.s===main?'':q.s,1);
+  else if(q.go)go(q.go,1)});
+$('pick').addEventListener('change',e=>go(e.target.value,1));
+$('ind').addEventListener('change',e=>setInd(e.target.value));
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('map').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType==='touch')return;
+  const i=b.dataset.s,l=i&&(adj[main]||[]).find(n=>n.id===i),t=$('tip'),r=(b.querySelector('i')||b).getBoundingClientRect(),m=$('map').getBoundingClientRect();
+  t.textContent=i?by[i].what+(l?` ${LV[l.w]} to ${by[main].n}: ${l.t}.`:''):bi[b.dataset.ind].what;t.hidden=false;
+  const top=r.bottom-m.top+8;t.style.left=Math.max(0,Math.min(m.width-240,(r.left+r.right)/2-m.left-120))+'px';t.style.top=(top+t.offsetHeight>m.height?r.top-m.top-t.offsetHeight-8:top)+'px'});
+$('map').addEventListener('pointerout',()=>$('tip').hidden=true);
+main=by[location.hash.slice(1)]?location.hash.slice(1):main;render();
+let lw=$('wheel').clientWidth;const ro=new ResizeObserver(()=>{const w=$('wheel').clientWidth;if(w!==lw){lw=w;layout()}});ro.observe($('wheel'));addEventListener('resize',layout);
+document.fonts?.ready.then(layout);
+}</script>
+</body>
+</html>
